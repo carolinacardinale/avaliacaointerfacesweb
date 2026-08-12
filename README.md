@@ -27,6 +27,14 @@ Acesse `http://localhost:3000` e use o login de demonstração:
 - E-mail: `admin@socialdash.com`
 - Senha: `admin123`
 
+Por padrão, o frontend chama a API por `/api`, e o Next.js encaminha essas requisições para `http://localhost:8000`. Se o backend estiver em outra URL, inicie o frontend com `BACKEND_URL`, por exemplo:
+
+```bash
+BACKEND_URL="http://127.0.0.1:8000" npm run dev
+```
+
+Se aparecer `Failed to fetch`, confirme se o FastAPI está rodando e se a porta configurada em `BACKEND_URL` está correta.
+
 ## Módulo de avaliação
 
 Depois do login, acesse `/avaliacao` para informar:

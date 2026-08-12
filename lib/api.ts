@@ -1,4 +1,4 @@
-export const API_URL = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:8000';
+export const API_URL = process.env.NEXT_PUBLIC_API_URL ?? '/api';
 
 export type LoginResponse = {
   access_token: string;
@@ -44,77 +44,104 @@ export type ProfileReport = {
   report: string;
 };
 
-export async function login(email: string, password: string): Promise<LoginResponse> {
-  const response = await fetch(`${API_URL}/auth/login`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ email, password })
-  });
+async function parseApiError(response: Response, fallbackMessage: string): Promise<Error> {
+  const error = await response.json().catch(() => ({ detail: fallbackMessage }));
+  return new Error(error.detail ?? fallbackMessage);
+}
 
-  if (!response.ok) {
-    const error = await response.json().catch(() => ({ detail: 'Erro ao autenticar.' }));
-    throw new Error(error.detail ?? 'Erro ao autenticar.');
+function asNetworkError(error: unknown): Error {
+  if (error instanceof TypeError && error.message === 'Failed to fetch') {
+    return new Error(
+      'Não foi possível conectar ao backend. Verifique se a API FastAPI está rodando na porta 8000.'
+    );
   }
 
-  return response.json();
+  return error instanceof Error ? error : new Error('Erro inesperado de comunicação com a API.');
+}
+
+export async function login(email: string, password: string): Promise<LoginResponse> {
+  try {
+    const response = await fetch(`${API_URL}/auth/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, password })
+    });
+
+    if (!response.ok) {
+      throw await parseApiError(response, 'Erro ao autenticar.');
+    }
+
+    return response.json();
+  } catch (error) {
+    throw asNetworkError(error);
+  }
 }
 
 export async function saveInstagramHandle(handle: string, token: string): Promise<InstagramProfile> {
-  const response = await fetch(`${API_URL}/instagram/handle`, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${token}`
-    },
-    body: JSON.stringify({ handle })
-  });
+  try {
+    const response = await fetch(`${API_URL}/instagram/handle`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`
+      },
+      body: JSON.stringify({ handle })
+    });
 
-  if (!response.ok) {
-    const error = await response.json().catch(() => ({ detail: 'Não foi possível salvar o @.' }));
-    throw new Error(error.detail ?? 'Não foi possível salvar o @.');
+    if (!response.ok) {
+      throw await parseApiError(response, 'Não foi possível salvar o @.');
+    }
+
+    return response.json();
+  } catch (error) {
+    throw asNetworkError(error);
   }
-
-  return response.json();
 }
 
 export async function evaluateInstagramProfile(
   payload: ProfileEvaluationPayload,
   token: string
 ): Promise<ProfileEvaluation> {
-  const response = await fetch(`${API_URL}/instagram/evaluate`, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${token}`
-    },
-    body: JSON.stringify(payload)
-  });
+  try {
+    const response = await fetch(`${API_URL}/instagram/evaluate`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`
+      },
+      body: JSON.stringify(payload)
+    });
 
-  if (!response.ok) {
-    const error = await response.json().catch(() => ({ detail: 'Não foi possível calcular a nota.' }));
-    throw new Error(error.detail ?? 'Não foi possível calcular a nota.');
+    if (!response.ok) {
+      throw await parseApiError(response, 'Não foi possível calcular a nota.');
+    }
+
+    return response.json();
+  } catch (error) {
+    throw asNetworkError(error);
   }
-
-  return response.json();
 }
 
 export async function generateInstagramReport(
   payload: ProfileEvaluationPayload,
   token: string
 ): Promise<ProfileReport> {
-  const response = await fetch(`${API_URL}/instagram/report`, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${token}`
-    },
-    body: JSON.stringify(payload)
-  });
+  try {
+    const response = await fetch(`${API_URL}/instagram/report`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`
+      },
+      body: JSON.stringify(payload)
+    });
 
-  if (!response.ok) {
-    const error = await response.json().catch(() => ({ detail: 'Não foi possível gerar o relatório.' }));
-    throw new Error(error.detail ?? 'Não foi possível gerar o relatório.');
+    if (!response.ok) {
+      throw await parseApiError(response, 'Não foi possível gerar o relatório.');
+    }
+
+    return response.json();
+  } catch (error) {
+    throw asNetworkError(error);
   }
-
-  return response.json();
 }
