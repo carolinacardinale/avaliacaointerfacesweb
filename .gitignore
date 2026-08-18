@@ -1,8 +1,12 @@
-node_modules
-.next
+.env
+__pycache__/
+*.pyc
+.venv/
 out
 .env
 .env.local
 __pycache__
 .pytest_cache
 .venv
+
+node_modules/

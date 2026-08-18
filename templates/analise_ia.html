@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Análise por IA | SocialDash AI</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <header class="topo">
+    <a class="marca" href="{{ url_for('inicio') }}"><span>SD</span> SocialDash AI</a>
+    <nav>
+      <a href="{{ url_for('avaliacao') }}">Modo demonstração</a>
+      <a class="nav-ativo" href="{{ url_for('pagina_analise_ia') }}">Análise por IA</a>
+      <a href="{{ url_for('historico') }}">Histórico</a>
+    </nav>
+  </header>
+
+  <main class="pagina pagina-ia">
+    <div class="cabecalho-pagina">
+      <p class="etiqueta">LEITURA CRÍTICA E MULTIMODAL</p>
+      <h1>Análise por Inteligência Artificial</h1>
+      <p>Investigue como imagem e legenda constroem a comunicação. O resultado é um ponto de partida para reflexão, não uma verdade definitiva.</p>
+    </div>
+
+    <div class="seletor-modo" aria-label="Modos de análise">
+      <a href="{{ url_for('avaliacao') }}"><strong>Modo demonstração</strong><small>Avaliação didática com regras calculadas</small></a>
+      <a class="ativo" href="{{ url_for('pagina_analise_ia') }}"><strong>Análise por IA</strong><small>Leitura real de imagem e texto</small></a>
+    </div>
+
+    <form id="form-analise-ia" class="form-card" enctype="multipart/form-data">
+      <div class="secao-titulo">
+        <span>IA</span>
+        <div><h2>Publicação para análise</h2><p>Formatos JPG, PNG ou WEBP, com no máximo 8 MB.</p></div>
+      </div>
+      <div class="grade-form">
+        <label class="largo campo-upload" for="imagem-publicacao">
+          Imagem da publicação *
+          <input id="imagem-publicacao" name="imagem" type="file" accept="image/jpeg,image/png,image/webp" required>
+          <span id="nome-arquivo">Selecione ou arraste uma imagem</span>
+        </label>
+        <div class="preview-imagem largo" id="preview-imagem" hidden>
+          <img id="imagem-selecionada" alt="Prévia da publicação selecionada">
+        </div>
+        <label class="largo">Legenda da publicação *
+          <textarea name="legenda" rows="7" maxlength="5000" required placeholder="Cole aqui a legenda completa da publicação"></textarea>
+        </label>
+        <label class="largo">Público-alvo <small>(opcional)</small>
+          <textarea name="publico_alvo" rows="3" maxlength="1000" placeholder="Ex.: estudantes do ensino médio interessados em meio ambiente"></textarea>
+        </label>
+      </div>
+      <div class="enviar">
+        <button class="botao primario" id="botao-analisar-ia" type="submit">Analisar com IA →</button>
+        <small>A imagem e os textos serão enviados à OpenAI para esta análise.</small>
+      </div>
+    </form>
+
+    <div id="mensagem-ia" class="alerta" role="alert" hidden></div>
+    <div id="carregando-ia" class="carregando-ia" role="status" hidden>
+      <i></i><div><strong>Analisando imagem e legenda...</strong><p>Isso pode levar alguns segundos.</p></div>
+    </div>
+
+    <section id="resultado-ia" class="resultado-ia" hidden aria-live="polite">
+      <div class="resultado-ia-titulo"><p class="etiqueta">RESULTADO PARA REFLEXÃO</p><h2>Dimensões da análise</h2></div>
+      <div id="cards-dimensoes" class="cards-dimensoes"></div>
+      <article id="card-sintese" class="card-sintese"></article>
+      <p class="aviso-critico">Esta análise foi produzida por Inteligência Artificial e deve ser interpretada criticamente. A IA pode não compreender integralmente aspectos culturais, institucionais, contextuais ou relacionados ao público da publicação.</p>
+
+      <section class="feedback-humano">
+        <h2>Como você avalia essa leitura?</h2>
+        <p>Compare a interpretação da IA com a sua própria análise crítica.</p>
+        <div class="acoes-feedback">
+          <button type="button" class="botao secundario" data-feedback="concordo">Concordo com a análise</button>
+          <button type="button" class="botao secundario" data-feedback="discordo">Discordo / analisaria diferente</button>
+        </div>
+        <div id="detalhe-feedback" hidden>
+          <label>Explique o que você analisaria de forma diferente.
+            <textarea id="texto-feedback" rows="4" maxlength="2000"></textarea>
+          </label>
+          <button type="button" id="salvar-feedback" class="botao primario">Registrar reflexão</button>
+        </div>
+        <p id="feedback-confirmacao" class="confirmacao" hidden></p>
+      </section>
+    </section>
+  </main>
+  <script src="{{ url_for('static', filename='js/analise_ia.js') }}"></script>
+</body>
+</html>
